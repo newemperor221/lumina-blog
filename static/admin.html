@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lmd-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>写作后台 — Lumina Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/vendor/luminamd/styles/lumina-md.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand">
+        <span class="brand-mark">Ln</span>
+        <div>
+          <h1>写作后台登录</h1>
+          <p>管理你的 AI 技术笔记、站点名称与自动发文 API</p>
+        </div>
+      </div>
+      <label class="field-label" for="loginPassword">管理员密码</label>
+      <input type="password" id="loginPassword" class="text-input" placeholder="请输入管理员密码" required autocomplete="current-password" />
+      <div class="login-error" id="loginError" hidden></div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">进入写作后台</button>
+      <div class="login-footer">
+        <a href="/">← 返回博客首页</a>
+        <span>首次默认密码：<code>admin123</code></span>
+      </div>
+    </form>
+  </div>
+
+  <!-- Studio Shell -->
+  <div class="studio-shell" id="studioShell" hidden>
+    <header class="studio-header">
+      <div class="studio-header-left">
+        <a href="/" class="brand-link" title="返回博客前台">
+          <span class="brand-mark">Ln</span>
+          <span class="brand-name" id="studioSiteTitle">Lumina Notes</span>
+        </a>
+        <div class="segmented" role="tablist">
+          <button type="button" class="seg-btn is-active" data-tab="editor">写作工作台</button>
+          <button type="button" class="seg-btn" data-tab="settings">站点与 AI API</button>
+        </div>
+      </div>
+
+      <div class="studio-header-right">
+        <span class="warn-pill" id="defaultPwBanner" hidden>默认密码未修改</span>
+        <a href="/" class="btn" target="_blank" rel="noopener">查看前台 ↗</a>
+        <button type="button" class="btn icon-only" id="themeToggle" title="切换主题" aria-label="切换主题">◐</button>
+        <button type="button" class="btn" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <!-- Tab 1: Editor Workspace -->
+    <div class="workspace" id="editorView">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <button type="button" class="btn btn-primary" id="newPostBtn" style="flex:1">+ 新建笔记</button>
+          <button type="button" class="btn" id="importMdBtn" title="导入本地 .md 文件">导入</button>
+          <input type="file" id="importMdInput" accept=".md,.markdown,.txt" hidden />
+        </div>
+        <div class="sidebar-filters">
+          <input type="text" id="listSearch" class="text-input input-sm" placeholder="筛选文章…" />
+          <select id="listStatus" class="select-sm" aria-label="按状态筛选">
+            <option value="all">全部</option>
+            <option value="published">已发布</option>
+            <option value="draft">草稿</option>
+          </select>
+        </div>
+        <div class="post-sidebar-list" id="sidebarPostList"></div>
+      </aside>
+
+      <section class="editor-stage">
+        <div class="meta-bar">
+          <input type="text" id="postTitle" class="title-input" placeholder="输入笔记标题（或直接粘贴含 YAML Frontmatter 的 AI Markdown）" />
+          <div class="meta-grid">
+            <input type="text" id="postTags" class="text-input input-sm" placeholder="标签（逗号分隔，如 AI 工程, LLM）" />
+            <input type="text" id="postAiModel" class="text-input input-sm" list="aiModelPresets" placeholder="AI 来源（如 Gemini 3）" />
+            <datalist id="aiModelPresets">
+              <option value="Gemini 协作"></option>
+              <option value="Claude 协作"></option>
+              <option value="GPT 协作"></option>
+              <option value="DeepSeek 协作"></option>
+              <option value="AI 协作"></option>
+              <option value="原创整理"></option>
+            </datalist>
+            <input type="text" id="postSlug" class="text-input input-sm" placeholder="URL Slug（留空自动生成）" />
+            <label class="pin-check"><input type="checkbox" id="postPinned" /> <span>置顶精选</span></label>
+          </div>
+          <input type="text" id="postSummary" class="text-input input-sm" placeholder="文章摘要（留空将自动从正文提取）" />
+        </div>
+
+        <div class="editor-toolbar">
+          <div class="toolbar-group">
+            <div class="segmented segmented-sm">
+              <button type="button" class="seg-btn is-active" data-layout="split">分栏</button>
+              <button type="button" class="seg-btn" data-layout="write">纯写作</button>
+              <button type="button" class="seg-btn" data-layout="preview">纯预览</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="parseFmBtn" title="从正文顶部解析 YAML Frontmatter 填入元信息">解析 Frontmatter</button>
+            <button type="button" class="btn btn-sm" id="uploadImgBtn" title="上传图片（也支持直接粘贴或拖拽图片到编辑器）">插入图片</button>
+            <input type="file" id="uploadImgInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+          </div>
+
+          <div class="toolbar-group">
+            <span class="editor-status" id="editorStatus">新笔记</span>
+            <button type="button" class="btn btn-sm btn-danger" id="deletePostBtn" hidden>删除</button>
+            <button type="button" class="btn btn-sm" id="saveDraftBtn">存草稿</button>
+            <button type="button" class="btn btn-sm btn-primary" id="publishBtn">发布</button>
+          </div>
+        </div>
+
+        <div class="split-body" id="splitBody" data-layout="split">
+          <div class="write-pane">
+            <textarea id="mdInput" class="md-textarea" spellcheck="false" placeholder="在此粘贴或撰写 Markdown（支持拖拽/粘贴图片上传、KaTeX 公式、Mermaid 图表、同步 Tabs、Callout、代码块 Diff）…"></textarea>
+          </div>
+          <div class="preview-pane">
+            <article class="lumina-md preview-article" id="livePreview"></article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 2: Settings & AI API -->
+    <div class="settings-view" id="settingsView" hidden>
+      <div class="settings-container">
+        <section class="settings-card">
+          <h2>站点基本信息（随时改名，立即生效）</h2>
+          <p class="card-desc">修改后立刻持久化到 SQLite，无需重新构建容器。</p>
+          <form id="siteSettingsForm" class="settings-form">
+            <div class="form-row">
+              <label>博客名称</label>
+              <input type="text" id="setSiteTitle" class="text-input" placeholder="例如：Lumina Notes" required />
+            </div>
+            <div class="form-row">
+              <label>副标题 / 简介</label>
+              <input type="text" id="setSiteSubtitle" class="text-input" placeholder="一句话介绍你的技术笔记方向" />
+            </div>
+            <div class="form-row">
+              <label>作者昵称</label>
+              <input type="text" id="setAuthorName" class="text-input" />
+            </div>
+            <div class="form-row">
+              <label>GitHub 主页链接</label>
+              <input type="url" id="setGithubUrl" class="text-input" placeholder="https://github.com/..." />
+            </div>
+            <div class="form-row">
+              <label>页脚文案</label>
+              <input type="text" id="setFooterText" class="text-input" />
+            </div>
+            <button type="submit" class="btn btn-primary">保存站点设置</button>
+          </form>
+        </section>
+
+        <section class="settings-card">
+          <h2>AI 自动发文 API Key</h2>
+          <p class="card-desc">将该 Key 配置给你的 AI Agent 或自动化脚本，即可直接调用 <code>POST /api/posts</code> 发布带 Frontmatter 的 Markdown 笔记。</p>
+          <div class="api-key-box">
+            <code id="apiKeyDisplay">加载中…</code>
+            <div class="api-key-actions">
+              <button type="button" class="btn btn-sm" id="copyApiKeyBtn">复制 Key</button>
+              <button type="button" class="btn btn-sm" id="rotateApiKeyBtn">重置 Key</button>
+            </div>
+          </div>
+          <pre class="curl-sample" id="curlSample"></pre>
+        </section>
+
+        <section class="settings-card">
+          <h2>修改管理员密码</h2>
+          <p class="card-desc">密码使用 Scrypt 加盐哈希存储于数据库（若云端设置了 <code>BLOG_ADMIN_PASSWORD</code> 环境变量，重启时会优先使用环境变量）。</p>
+          <form id="passwordForm" class="settings-form">
+            <div class="form-row">
+              <label>新密码（至少 6 位）</label>
+              <input type="password" id="newPasswordInput" class="text-input" minlength="6" required placeholder="输入强密码" />
+            </div>
+            <button type="submit" class="btn btn-primary">更新密码</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

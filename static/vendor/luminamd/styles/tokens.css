@@ -1,0 +1,186 @@
+/**
+ * LuminaMD Design Tokens
+ * Stripe / Linear / Craft inspired modern tech-doc palette & typography scale.
+ * Override any `--lmd-*` custom property on `.lumina-md` or `:root` to customize themes.
+ */
+
+:root,
+[data-lmd-theme="light"] {
+  /* Typography */
+  --lmd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --lmd-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --lmd-font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  --lmd-font-size: 15.5px;
+  --lmd-line-height: 1.78;
+  --lmd-radius-sm: 6px;
+  --lmd-radius-md: 10px;
+  --lmd-radius-lg: 14px;
+
+  /* Light Palette — Craft & Stripe Daylight */
+  --lmd-bg: #ffffff;
+  --lmd-surface: #f8fafc;
+  --lmd-surface-subtle: #f1f5f9;
+  --lmd-surface-hover: #eef2f6;
+  --lmd-surface-elevated: #ffffff;
+
+  --lmd-ink: #0f172a;
+  --lmd-ink-secondary: #334155;
+  --lmd-ink-muted: #64748b;
+  --lmd-ink-faint: #94a3b8;
+
+  --lmd-border: rgba(15, 23, 42, 0.09);
+  --lmd-border-strong: rgba(15, 23, 42, 0.16);
+  --lmd-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Accent — Linear Indigo / Stripe Blurple */
+  --lmd-accent: #5e6ad2;
+  --lmd-accent-strong: #4f46e5;
+  --lmd-accent-soft: rgba(94, 106, 210, 0.10);
+  --lmd-accent-border: rgba(94, 106, 210, 0.28);
+
+  /* Semantic Callouts */
+  --lmd-info: #2563eb;
+  --lmd-info-bg: rgba(37, 99, 235, 0.06);
+  --lmd-info-border: rgba(37, 99, 235, 0.22);
+
+  --lmd-tip: #059669;
+  --lmd-tip-bg: rgba(5, 150, 105, 0.06);
+  --lmd-tip-border: rgba(5, 150, 105, 0.24);
+
+  --lmd-important: #7c3aed;
+  --lmd-important-bg: rgba(124, 58, 237, 0.06);
+  --lmd-important-border: rgba(124, 58, 237, 0.24);
+
+  --lmd-warning: #d97706;
+  --lmd-warning-bg: rgba(217, 119, 6, 0.07);
+  --lmd-warning-border: rgba(217, 119, 6, 0.26);
+
+  --lmd-danger: #dc2626;
+  --lmd-danger-bg: rgba(220, 38, 38, 0.06);
+  --lmd-danger-border: rgba(220, 38, 38, 0.24);
+
+  /* Inline Mark & Code */
+  --lmd-mark-bg: rgba(250, 204, 21, 0.30);
+  --lmd-mark-ink: #713f12;
+  --lmd-inline-code-bg: rgba(94, 106, 210, 0.08);
+  --lmd-inline-code-ink: #4338ca;
+  --lmd-inline-code-border: rgba(94, 106, 210, 0.16);
+
+  /* Code Block & Diff */
+  --lmd-code-bg: #f8fafc;
+  --lmd-code-header-bg: #f1f5f9;
+  --lmd-code-line-hl: rgba(94, 106, 210, 0.10);
+  --lmd-diff-add-bg: rgba(16, 185, 129, 0.12);
+  --lmd-diff-add-ink: #047857;
+  --lmd-diff-rem-bg: rgba(239, 68, 68, 0.11);
+  --lmd-diff-rem-ink: #b91c1c;
+
+  /* Syntax Highlighting (Light) */
+  --lmd-tok-comment: #64748b;
+  --lmd-tok-keyword: #635bff;
+  --lmd-tok-string: #0d9488;
+  --lmd-tok-number: #d97706;
+  --lmd-tok-boolean: #c026d3;
+  --lmd-tok-function: #2563eb;
+  --lmd-tok-class: #7c3aed;
+  --lmd-tok-builtin: #0284c7;
+  --lmd-tok-property: #0f766e;
+  --lmd-tok-operator: #475569;
+  --lmd-tok-punctuation: #64748b;
+  --lmd-tok-tag: #2563eb;
+  --lmd-tok-attr: #7c3aed;
+  --lmd-tok-variable: #db2777;
+  --lmd-tok-decorator: #d97706;
+
+  /* Elevation */
+  --lmd-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --lmd-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --lmd-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+[data-lmd-theme="dark"] {
+  /* Dark Palette — Linear Obsidian */
+  --lmd-bg: #0b0d13;
+  --lmd-surface: #11141e;
+  --lmd-surface-subtle: #161a26;
+  --lmd-surface-hover: #1c2130;
+  --lmd-surface-elevated: #141824;
+
+  --lmd-ink: #e6edf3;
+  --lmd-ink-secondary: #b4becb;
+  --lmd-ink-muted: #7d8797;
+  --lmd-ink-faint: #525b6b;
+
+  --lmd-border: rgba(255, 255, 255, 0.085);
+  --lmd-border-strong: rgba(255, 255, 255, 0.16);
+  --lmd-specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Accent */
+  --lmd-accent: #818cf8;
+  --lmd-accent-strong: #a5b4fc;
+  --lmd-accent-soft: rgba(129, 140, 248, 0.14);
+  --lmd-accent-border: rgba(129, 140, 248, 0.34);
+
+  /* Semantic Callouts */
+  --lmd-info: #60a5fa;
+  --lmd-info-bg: rgba(59, 130, 246, 0.10);
+  --lmd-info-border: rgba(96, 165, 250, 0.28);
+
+  --lmd-tip: #34d399;
+  --lmd-tip-bg: rgba(16, 185, 129, 0.10);
+  --lmd-tip-border: rgba(52, 211, 153, 0.28);
+
+  --lmd-important: #c084fc;
+  --lmd-important-bg: rgba(168, 85, 247, 0.11);
+  --lmd-important-border: rgba(192, 132, 252, 0.28);
+
+  --lmd-warning: #fbbf24;
+  --lmd-warning-bg: rgba(245, 158, 11, 0.10);
+  --lmd-warning-border: rgba(251, 191, 36, 0.28);
+
+  --lmd-danger: #f87171;
+  --lmd-danger-bg: rgba(239, 68, 68, 0.11);
+  --lmd-danger-border: rgba(248, 113, 113, 0.28);
+
+  /* Inline Mark & Code */
+  --lmd-mark-bg: rgba(250, 204, 21, 0.20);
+  --lmd-mark-ink: #fde68a;
+  --lmd-inline-code-bg: rgba(129, 140, 248, 0.14);
+  --lmd-inline-code-ink: #c7d2fe;
+  --lmd-inline-code-border: rgba(129, 140, 248, 0.22);
+
+  /* Code Block & Diff */
+  --lmd-code-bg: #0f121b;
+  --lmd-code-header-bg: #151925;
+  --lmd-code-line-hl: rgba(129, 140, 248, 0.14);
+  --lmd-diff-add-bg: rgba(16, 185, 129, 0.16);
+  --lmd-diff-add-ink: #6ee7b7;
+  --lmd-diff-rem-bg: rgba(244, 63, 94, 0.15);
+  --lmd-diff-rem-ink: #fda4af;
+
+  /* Syntax Highlighting (Dark — Linear Midnight) */
+  --lmd-tok-comment: #6b7689;
+  --lmd-tok-keyword: #c4b5fd;
+  --lmd-tok-string: #6ee7b7;
+  --lmd-tok-number: #fdba74;
+  --lmd-tok-boolean: #f472b6;
+  --lmd-tok-function: #7dd3fc;
+  --lmd-tok-class: #a5b4fc;
+  --lmd-tok-builtin: #67e8f9;
+  --lmd-tok-property: #93c5fd;
+  --lmd-tok-operator: #94a3b8;
+  --lmd-tok-punctuation: #7d8797;
+  --lmd-tok-tag: #7dd3fc;
+  --lmd-tok-attr: #c4b5fd;
+  --lmd-tok-variable: #f9a8d4;
+  --lmd-tok-decorator: #fcd34d;
+
+  /* Elevation */
+  --lmd-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --lmd-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --lmd-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+}

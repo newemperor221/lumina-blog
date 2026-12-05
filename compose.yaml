@@ -1,0 +1,15 @@
+services:
+  lumina-blog:
+    build: .
+    image: lumina-blog:latest
+    container_name: lumina-blog
+    restart: always
+    ports:
+      - "8080:8000"
+    environment:
+      BLOG_SITE_TITLE: "Lumina Notes"
+      BLOG_ADMIN_PASSWORD: "change-me-in-production"
+      # 可选：固定 AI 自动发文 API Key（留空则首次启动自动生成，可在后台查看与重置）
+      # BLOG_API_KEY: "lmb_your_custom_secret_key"
+    volumes:
+      - ./data:/data:Z
