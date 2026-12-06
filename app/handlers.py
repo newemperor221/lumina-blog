@@ -155,6 +155,10 @@ class BlogRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"status": "ok"})
             return
 
+        if path == "/favicon.ico":
+            self._serve_file_safe(STATIC_DIR, "favicon.svg", cache="public, max-age=86400")
+            return
+
         if path == "/rss.xml":
             self._handle_rss()
             return

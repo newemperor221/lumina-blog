@@ -9,6 +9,7 @@ const htmlRoot = document.documentElement;
 const appRoot = document.getElementById('appRoot');
 const readingProgressEl = document.getElementById('readingProgress');
 const navSiteTitleEl = document.getElementById('navSiteTitle');
+const navSiteLogoEl = document.getElementById('navSiteLogo');
 const footerTextEl = document.getElementById('footerText');
 const footerGithubEl = document.getElementById('footerGithub');
 const themeToggleBtn = document.getElementById('themeToggle');
@@ -578,6 +579,10 @@ async function init() {
   try {
     siteSettings = await apiGet('/api/settings');
     navSiteTitleEl.textContent = siteSettings.site_title;
+    const logoUrl = (siteSettings.logo_url || '').trim();
+    if (navSiteLogoEl && logoUrl && /^(?:\/|https?:\/\/)/i.test(logoUrl)) {
+      navSiteLogoEl.src = logoUrl;
+    }
     footerTextEl.textContent = siteSettings.footer_text || `Powered by LuminaMD · ${siteSettings.site_title}`;
     if (siteSettings.github_url) {
       footerGithubEl.href = siteSettings.github_url;

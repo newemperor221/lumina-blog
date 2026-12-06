@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>写作后台 — Lumina Notes</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +16,7 @@
   <div class="login-screen" id="loginScreen">
     <form class="login-card" id="loginForm">
       <div class="login-brand">
-        <span class="brand-mark">Ln</span>
+        <span class="brand-mark brand-mark-lg"><img src="/static/logo.svg" alt="Logo" /></span>
         <div>
           <h1>写作后台登录</h1>
           <p>管理你的 AI 技术笔记、站点名称与自动发文 API</p>
@@ -37,7 +38,7 @@
     <header class="studio-header">
       <div class="studio-header-left">
         <a href="/" class="brand-link" title="返回博客前台">
-          <span class="brand-mark">Ln</span>
+          <span class="brand-mark"><img id="studioSiteLogo" src="/static/logo.svg" alt="" /></span>
           <span class="brand-name" id="studioSiteTitle">Lumina Notes</span>
         </a>
         <div class="segmented" role="tablist">
@@ -146,6 +147,10 @@
             <div class="form-row">
               <label>GitHub 主页链接</label>
               <input type="url" id="setGithubUrl" class="text-input" placeholder="https://github.com/..." />
+            </div>
+            <div class="form-row">
+              <label>自定义 Logo 图片地址（留空使用默认定制 oop.im 双环星芒 Logo）</label>
+              <input type="text" id="setLogoUrl" class="text-input" placeholder="/static/logo.svg 或 /uploads/xxx.png" />
             </div>
             <div class="form-row">
               <label>页脚文案</label>

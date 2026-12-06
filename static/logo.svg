@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="oopBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="52%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+    <radialGradient id="oopGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(18 14) rotate(48) scale(48)">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#c4b5fd" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ringLeft" x1="13" y1="24" x2="34" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0e7ff" />
+    </linearGradient>
+    <linearGradient id="ringRight" x1="29" y1="24" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f3ff" />
+      <stop offset="100%" stop-color="#ddd6fe" />
+    </linearGradient>
+    <clipPath id="upperCrossClip">
+      <rect x="24" y="22" width="15" height="14" />
+    </clipPath>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#oopBg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#oopGlow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5" />
+
+  <!-- Interlocking optical dual rings (oo) -->
+  <circle cx="23.5" cy="36" r="10.2" stroke="url(#ringLeft)" stroke-width="4.6" />
+  <circle cx="39.5" cy="36" r="10.2" stroke="url(#ringRight)" stroke-width="4.6" stroke-opacity="0.92" />
+
+  <!-- Subtle shadow gap + over-weave at top intersection for true interlocking feel -->
+  <g clip-path="url(#upperCrossClip)">
+    <circle cx="23.5" cy="36" r="10.2" stroke="#5b52e8" stroke-width="7.4" stroke-opacity="0.55" />
+    <circle cx="23.5" cy="36" r="10.2" stroke="url(#ringLeft)" stroke-width="4.6" />
+  </g>
+
+  <!-- Primary 4-point AI Sparkle Star -->
+  <path
+    d="M47 10.5C47.45 14.3 48.7 15.55 52.5 16C48.7 16.45 47.45 17.7 47 21.5C46.55 17.7 45.3 16.45 41.5 16C45.3 15.55 46.55 14.3 47 10.5Z"
+    fill="#ffffff"
+  />
+  <!-- Companion subtle micro-spark -->
+  <circle cx="15.5" cy="18" r="1.8" fill="#e0e7ff" fill-opacity="0.72" />
+</svg>

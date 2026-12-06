@@ -11,6 +11,7 @@ const loginPassword = document.getElementById('loginPassword');
 const loginError = document.getElementById('loginError');
 const studioShell = document.getElementById('studioShell');
 const studioSiteTitle = document.getElementById('studioSiteTitle');
+const studioSiteLogo = document.getElementById('studioSiteLogo');
 const defaultPwBanner = document.getElementById('defaultPwBanner');
 const themeToggle = document.getElementById('themeToggle');
 const logoutBtn = document.getElementById('logoutBtn');
@@ -52,6 +53,7 @@ const setSiteTitle = document.getElementById('setSiteTitle');
 const setSiteSubtitle = document.getElementById('setSiteSubtitle');
 const setAuthorName = document.getElementById('setAuthorName');
 const setGithubUrl = document.getElementById('setGithubUrl');
+const setLogoUrl = document.getElementById('setLogoUrl');
 const setFooterText = document.getElementById('setFooterText');
 const apiKeyDisplay = document.getElementById('apiKeyDisplay');
 const copyApiKeyBtn = document.getElementById('copyApiKeyBtn');
@@ -460,7 +462,11 @@ async function loadAdminSettings() {
   setSiteSubtitle.value = data.site_subtitle || '';
   setAuthorName.value = data.author_name || '';
   setGithubUrl.value = data.github_url || '';
+  setLogoUrl.value = data.logo_url || '';
   setFooterText.value = data.footer_text || '';
+  if (studioSiteLogo && data.logo_url && /^(?:\/|https?:\/\/)/i.test(data.logo_url)) {
+    studioSiteLogo.src = data.logo_url;
+  }
   apiKeyDisplay.textContent = data.api_key || '';
   defaultPwBanner.hidden = !data.is_default_password;
   updateCurlSample(data.api_key || 'YOUR_API_KEY');
@@ -477,10 +483,14 @@ siteSettingsForm.addEventListener('submit', async (e) => {
         site_subtitle: setSiteSubtitle.value,
         author_name: setAuthorName.value,
         github_url: setGithubUrl.value,
+        logo_url: setLogoUrl.value.trim() || '/static/logo.svg',
         footer_text: setFooterText.value,
       }),
     });
     studioSiteTitle.textContent = updated.site_title;
+    if (studioSiteLogo && updated.logo_url && /^(?:\/|https?:\/\/)/i.test(updated.logo_url)) {
+      studioSiteLogo.src = updated.logo_url;
+    }
     showToast('站点设置已保存 ✓');
   } catch (err) {
     showToast(`保存失败：${err.message}`);

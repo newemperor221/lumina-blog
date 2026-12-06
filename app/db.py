@@ -28,6 +28,7 @@ PUBLIC_SETTING_KEYS = (
     "author_name",
     "author_bio",
     "github_url",
+    "logo_url",
     "footer_text",
 )
 
@@ -37,6 +38,7 @@ DEFAULT_SETTINGS = {
     "author_name": "AI 笔记作者",
     "author_bio": "专注大模型工程、前端渲染架构与云原生运维自动化，与 AI 协同沉淀可复用的技术知识库。",
     "github_url": "https://github.com/newemperor221",
+    "logo_url": "/static/logo.svg",
     "footer_text": "Powered by LuminaMD · AI Tech Notes",
 }
 

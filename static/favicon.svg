@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="oopBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="52%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+    <clipPath id="upperCrossClip">
+      <rect x="24" y="22" width="15" height="14" />
+    </clipPath>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#oopBg)" />
+  <circle cx="23.5" cy="36" r="10.2" stroke="#ffffff" stroke-width="4.8" />
+  <circle cx="39.5" cy="36" r="10.2" stroke="#ede9fe" stroke-width="4.8" />
+  <g clip-path="url(#upperCrossClip)">
+    <circle cx="23.5" cy="36" r="10.2" stroke="#5b52e8" stroke-width="7.6" stroke-opacity="0.6" />
+    <circle cx="23.5" cy="36" r="10.2" stroke="#ffffff" stroke-width="4.8" />
+  </g>
+  <path
+    d="M47 10C47.5 14.1 48.9 15.5 53 16C48.9 16.5 47.5 17.9 47 22C46.5 17.9 45.1 16.5 41 16C45.1 15.5 46.5 14.1 47 10Z"
+    fill="#ffffff"
+  />
+</svg>
