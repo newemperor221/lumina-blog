@@ -16,9 +16,35 @@ COOKIE_NAME = "lmb_session"
 
 # Simple in-memory per-IP login failure rate limiter (10 attempts per 5 minutes)
 _login_failures: dict[str, list[float]] = defaultdict(list)
+_comment_hits: dict[str, list[float]] = defaultdict(list)
+_like_hits: dict[str, list[float]] = defaultdict(list)
 _rate_lock = Lock()
 _RATE_WINDOW = 300.0
 _RATE_MAX_ATTEMPTS = 10
+
+
+def check_comment_rate_limit(ip: str) -> bool:
+    """Allow up to 6 comments per 5 minutes per IP to mitigate spam."""
+    now = time.time()
+    with _rate_lock:
+        recent = [t for t in _comment_hits[ip] if now - t < 300.0]
+        _comment_hits[ip] = recent
+        if len(recent) >= 6:
+            return False
+        recent.append(now)
+        return True
+
+
+def check_like_rate_limit(ip: str) -> bool:
+    """Allow up to 30 likes per 5 minutes per IP."""
+    now = time.time()
+    with _rate_lock:
+        recent = [t for t in _like_hits[ip] if now - t < 300.0]
+        _like_hits[ip] = recent
+        if len(recent) >= 30:
+            return False
+        recent.append(now)
+        return True
 
 
 def hash_password(password: str, salt: bytes | None = None) -> str:

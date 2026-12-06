@@ -196,6 +196,51 @@ class BlogRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"ok": True}, [("Set-Cookie", cookie)])
             return
 
+        if path.startswith("/api/posts/") and path.endswith("/like"):
+            raw_id = path[len("/api/posts/") : -len("/like")].strip("/")
+            if not raw_id.isdigit():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Post ID must be numeric"})
+                return
+            if not auth.check_like_rate_limit(self._client_ip()):
+                self._send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "点赞太快啦，稍后再试"})
+                return
+            likes = db.increment_post_likes(int(raw_id))
+            if likes is None:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "文章不存在"})
+                return
+            self._send_json(HTTPStatus.OK, {"likes": likes})
+            return
+
+        if path.startswith("/api/posts/") and path.endswith("/comments"):
+            raw_id = path[len("/api/posts/") : -len("/comments")].strip("/")
+            if not raw_id.isdigit():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Post ID must be numeric"})
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            if str(payload.get("hp", "")).strip():
+                self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            is_owner, _ = self._check_auth()
+            if not is_owner and not auth.check_comment_rate_limit(self._client_ip()):
+                self._send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "评论发送过于频繁，请稍后再试"})
+                return
+            author = str(payload.get("author", "")).strip()
+            if is_owner and not author:
+                author = db.get_public_settings().get("author_name") or "博主"
+            content = str(payload.get("content", "")).strip()
+            website = str(payload.get("website", "")).strip()
+            if not author or not content:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "请填写昵称和评论内容"})
+                return
+            comment = db.create_comment(int(raw_id), author, content, website, is_admin=is_owner)
+            if not comment:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "文章不存在或内容无效"})
+                return
+            self._send_json(HTTPStatus.CREATED, comment)
+            return
+
         if path == "/api/posts":
             if not self._require_auth():
                 return
@@ -270,6 +315,19 @@ class BlogRequestHandler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         path = unquote(urlparse(self.path).path)
 
+        if path.startswith("/api/comments/"):
+            if not self._require_auth():
+                return
+            raw_id = path[len("/api/comments/") :].strip("/")
+            if not raw_id.isdigit():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Comment ID must be numeric"})
+                return
+            if not db.delete_comment(int(raw_id)):
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "评论不存在"})
+                return
+            self._send_json(HTTPStatus.OK, {"deleted": True})
+            return
+
         if path.startswith("/api/posts/"):
             if not self._require_auth():
                 return
@@ -323,6 +381,14 @@ class BlogRequestHandler(BaseHTTPRequestHandler):
             offset = int(qs.get("offset", ["0"])[0] or "0")
             posts = db.list_posts(status=req_status, tag=tag, q=q, limit=limit, offset=offset)
             self._send_json(HTTPStatus.OK, {"posts": posts})
+            return
+
+        if path.startswith("/api/posts/") and path.endswith("/comments"):
+            raw_id = path[len("/api/posts/") : -len("/comments")].strip("/")
+            if not raw_id.isdigit():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Post ID must be numeric"})
+                return
+            self._send_json(HTTPStatus.OK, {"comments": db.list_comments(int(raw_id))})
             return
 
         if path.startswith("/api/posts/"):

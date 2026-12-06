@@ -44,18 +44,43 @@ const engine = new LuminaMD({
 
 let siteSettings = {
   site_title: 'Lumina Notes',
-  site_subtitle: 'AI 协作驱动的现代技术笔记',
-  author_name: 'AI 笔记作者',
+  site_subtitle: '记录 AI 工程实践、系统折腾与技术思考的个人博客',
+  hero_greeting: '你好，欢迎来到我的个人博客',
+  author_name: '博主',
   author_bio: '',
+  avatar_url: '',
   github_url: '',
-  footer_text: 'Powered by LuminaMD',
+  email: '',
+  logo_url: '/static/logo.svg',
+  footer_text: 'Powered by LuminaMD · 独立博客',
+  about_markdown: '',
 };
+let isAdminUser = false;
 let activeToc = null;
 let activeArticleEl = null;
 let activeTagFilter = '';
 let searchDebounce = 0;
 let searchHits = [];
 let searchSelIdx = 0;
+
+function getAvatarSrc() {
+  const custom = (siteSettings.avatar_url || '').trim();
+  if (custom && /^(?:\/|https?:\/\/)/i.test(custom)) return custom;
+  const logo = (siteSettings.logo_url || '/static/logo.svg').trim();
+  return /^(?:\/|https?:\/\/)/i.test(logo) ? logo : '/static/logo.svg';
+}
+
+function getSafeImageUrl(url = '') {
+  const clean = String(url || '').trim();
+  return /^(?:\/|https?:\/\/)/i.test(clean) ? clean : '';
+}
+
+function getAvatarColor(name = '') {
+  const palette = ['#5e6ad2', '#7c3aed', '#0ea5e9', '#059669', '#d97706', '#e11d48', '#4f46e5'];
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return palette[h % palette.length];
+}
 
 function escapeHtml(s = '') {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -251,40 +276,70 @@ async function renderHome(tag = '') {
 
   const postsHtml = posts.length
     ? posts
-        .map(
-          (p) => `
-      <a class="post-card" href="/post/${encodeURIComponent(p.slug)}" data-nav="/post/${encodeURIComponent(p.slug)}">
-        <div class="post-card-meta">
-          ${p.pinned ? '<span class="pin-pill">置顶</span>' : ''}
-          <span class="ai-pill">✦ ${escapeHtml(p.ai_model || 'AI 协作')}</span>
-          <span>${formatDate(p.published_at || p.created_at)}</span>
-          <span>·</span>
-          <span>${p.reading_minutes} 分钟阅读</span>
-          <span>·</span>
-          <span>${p.word_count.toLocaleString()} 字</span>
+        .map((p, idx) => {
+          const cover = getSafeImageUrl(p.cover_image);
+          const featuredCover = cover && p.pinned && idx === 0;
+          return `
+      <a class="post-card${featuredCover ? ' is-featured-cover' : ''}" href="/post/${encodeURIComponent(p.slug)}" data-nav="/post/${encodeURIComponent(p.slug)}">
+        ${featuredCover ? `<div class="post-card-cover"><img src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>` : ''}
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            ${p.pinned ? '<span class="pin-pill">置顶</span>' : ''}
+            <span class="ai-pill">✦ ${escapeHtml(p.ai_model || 'AI 协作')}</span>
+            <span>${formatDate(p.published_at || p.created_at)}</span>
+            <span>·</span>
+            <span>${p.reading_minutes} 分钟阅读</span>
+            ${p.likes ? `<span>· ♥ ${p.likes}</span>` : ''}
+            ${p.comment_count ? `<span>· 💬 ${p.comment_count}</span>` : ''}
+          </div>
+          <h2 class="post-card-title">${escapeHtml(p.title)}</h2>
+          <p class="post-card-summary">${escapeHtml(p.summary)}</p>
+          ${
+            p.tags?.length
+              ? `<div class="post-card-tags">${p.tags.map((t) => `<span class="mini-tag"># ${escapeHtml(t)}</span>`).join('')}</div>`
+              : ''
+          }
         </div>
-        <h2 class="post-card-title">${escapeHtml(p.title)}</h2>
-        <p class="post-card-summary">${escapeHtml(p.summary)}</p>
-        ${
-          p.tags?.length
-            ? `<div class="post-card-tags">${p.tags.map((t) => `<span class="mini-tag"># ${escapeHtml(t)}</span>`).join('')}</div>`
-            : ''
-        }
-      </a>`
-        )
+        ${cover && !featuredCover ? `<div class="post-card-cover"><img src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>` : ''}
+      </a>`;
+        })
         .join('')
-    : `<div class="empty-state">暂无匹配的笔记内容</div>`;
+    : `<div class="empty-state">暂无匹配的文章内容</div>`;
+
+  const socialLinks = [
+    `<a class="social-pill" href="/about" data-nav="/about">关于我</a>`,
+    siteSettings.github_url
+      ? `<a class="social-pill" href="${escapeHtml(siteSettings.github_url)}" target="_blank" rel="noopener">GitHub ↗</a>`
+      : '',
+    siteSettings.email
+      ? `<a class="social-pill" href="mailto:${escapeHtml(siteSettings.email)}">邮箱联系</a>`
+      : '',
+    `<a class="social-pill" href="/rss.xml" target="_blank" rel="noopener">RSS 订阅</a>`,
+  ]
+    .filter(Boolean)
+    .join('');
 
   appRoot.innerHTML = `
     <div class="home-wrap">
       <section class="hero-section">
-        <div class="hero-eyebrow"><span class="hero-dot"></span><span>AI 技术笔记知识库</span></div>
-        <h1 class="hero-title">${escapeHtml(siteSettings.site_title)}</h1>
-        <p class="hero-subtitle">${escapeHtml(siteSettings.site_subtitle)}</p>
-        <div class="hero-stats">
-          <span><strong>${stats.published_count}</strong> 篇已发布笔记</span>
-          <span><strong>${stats.tag_count}</strong> 个主题标签</span>
-          <span>累计 <strong>${stats.total_words.toLocaleString()}</strong> 字</span>
+        <div class="hero-profile">
+          <div class="hero-avatar-wrap">
+            <img class="hero-avatar" src="${escapeHtml(getAvatarSrc())}" alt="${escapeHtml(siteSettings.author_name)}" />
+            <span class="hero-online-dot" title="持续更新中"></span>
+          </div>
+          <div class="hero-info">
+            <div class="hero-greeting">${escapeHtml(siteSettings.hero_greeting || `你好，我是 ${siteSettings.author_name}`)}</div>
+            <h1 class="hero-title">${escapeHtml(siteSettings.site_title)}</h1>
+            <p class="hero-subtitle">${escapeHtml(siteSettings.author_bio || siteSettings.site_subtitle)}</p>
+            <div class="hero-bottom-row">
+              <div class="hero-social">${socialLinks}</div>
+              <div class="hero-stats">
+                <span><strong>${stats.published_count}</strong> 篇文章</span>
+                <span><strong>${stats.tag_count}</strong> 个标签</span>
+                <span>累计 <strong>${stats.total_words.toLocaleString()}</strong> 字</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
       <div class="tag-bar" id="homeTagBar"></div>
@@ -331,10 +386,14 @@ async function renderArticle(slug) {
         </nav>`
       : '';
 
+  const safeCover = getSafeImageUrl(post.cover_image);
+  const likedPosts = JSON.parse(localStorage.getItem('lmb_liked_posts') || '[]');
+  const alreadyLiked = likedPosts.includes(post.id);
+
   appRoot.innerHTML = `
     <div class="article-layout">
       <div class="article-main">
-        <a href="/" class="article-back" data-nav="/">← 返回笔记列表</a>
+        <a href="/" class="article-back" data-nav="/">← 返回文章列表</a>
         <header class="article-header">
           <h1 class="article-title">${escapeHtml(post.title)}</h1>
           <div class="article-meta-bar">
@@ -367,7 +426,50 @@ async function renderArticle(slug) {
           }
         </header>
 
+        ${
+          safeCover
+            ? `<div class="article-cover-banner"><img src="${escapeHtml(safeCover)}" alt="${escapeHtml(post.title)}" /></div>`
+            : ''
+        }
+
         <article class="lumina-md" id="articleBody"></article>
+
+        <section class="article-engage">
+          <div class="like-bar">
+            <button type="button" class="like-btn${alreadyLiked ? ' is-liked' : ''}" id="btnLikePost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span>${alreadyLiked ? '已点赞支持' : '觉得不错，点个赞'}</span>
+              <strong id="likeCountVal">${post.likes || 0}</strong>
+            </button>
+          </div>
+
+          <div class="author-card">
+            <img class="author-card-avatar" src="${escapeHtml(getAvatarSrc())}" alt="${escapeHtml(siteSettings.author_name)}" />
+            <div class="author-card-info">
+              <div class="author-card-name">${escapeHtml(siteSettings.author_name)}</div>
+              <div class="author-card-bio">${escapeHtml(siteSettings.author_bio || siteSettings.site_subtitle)}</div>
+            </div>
+            <a class="subtle-btn" href="/about" data-nav="/about">关于我 →</a>
+          </div>
+        </section>
+
+        <section class="comments-section" id="commentsSection">
+          <h3 class="comments-heading">评论交流 <span class="comments-count-badge" id="commentsCount">${post.comment_count || 0}</span></h3>
+          <form class="comment-form" id="commentForm">
+            <div class="comment-form-row">
+              <input type="text" class="comment-input" id="commentAuthor" maxlength="40" required placeholder="${isAdminUser ? `${escapeHtml(siteSettings.author_name)}（博主）` : '你的昵称 *'}" value="${isAdminUser ? escapeHtml(siteSettings.author_name) : ''}" />
+              <input type="url" class="comment-input" id="commentWebsite" maxlength="200" placeholder="个人主页 / GitHub（可选，https://...）" />
+            </div>
+            <input type="text" id="commentHp" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+            <textarea class="comment-textarea" id="commentContent" maxlength="2000" required placeholder="写下你的想法、补充或问题…"></textarea>
+            <div class="comment-form-foot">
+              <span class="comment-hint">${isAdminUser ? '当前已登录管理员，回复将自动显示「博主」徽章' : '文明交流，支持换行'}</span>
+              <button type="submit" class="write-btn" style="border:0;cursor:pointer">发表评论</button>
+            </div>
+          </form>
+          <div class="comment-list" id="commentList"><div class="loading-shell" style="padding:20px 0">加载评论中…</div></div>
+        </section>
+
         ${pagerHtml}
       </div>
 
@@ -426,6 +528,146 @@ async function renderArticle(slug) {
     });
     showToast(`高清长图已导出 (${res.width}×${res.height}px)`);
   });
+
+  // Like button
+  const likeBtn = document.getElementById('btnLikePost');
+  const likeCountVal = document.getElementById('likeCountVal');
+  likeBtn?.addEventListener('click', async () => {
+    const liked = JSON.parse(localStorage.getItem('lmb_liked_posts') || '[]');
+    if (liked.includes(post.id)) {
+      showToast('你已经给这篇点过赞啦 ♥');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/posts/${post.id}/like`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '点赞失败');
+      likeCountVal.textContent = String(data.likes);
+      likeBtn.classList.add('is-liked');
+      likeBtn.querySelector('span').textContent = '已点赞支持';
+      liked.push(post.id);
+      localStorage.setItem('lmb_liked_posts', JSON.stringify(liked));
+      showToast('感谢点赞支持 ♥');
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  // Comments loader & submitter
+  const commentListEl = document.getElementById('commentList');
+  const commentsCountEl = document.getElementById('commentsCount');
+  const commentForm = document.getElementById('commentForm');
+
+  async function loadComments() {
+    try {
+      const { comments } = await apiGet(`/api/posts/${post.id}/comments`);
+      commentsCountEl.textContent = String(comments.length);
+      if (!comments.length) {
+        commentListEl.innerHTML = '<div class="empty-state" style="padding:28px 16px;font-size:0.86rem">还没有评论，来做第一个留言的人吧 👋</div>';
+        return;
+      }
+      commentListEl.innerHTML = comments
+        .map((c) => {
+          const initial = (c.author || '?').slice(0, 1).toUpperCase();
+          const avatarHtml = c.is_admin
+            ? `<div class="comment-avatar"><img src="${escapeHtml(getAvatarSrc())}" alt="${escapeHtml(c.author)}" /></div>`
+            : `<div class="comment-avatar" style="background:${getAvatarColor(c.author)}">${escapeHtml(initial)}</div>`;
+          const authorTag = c.website
+            ? `<a class="comment-author" href="${escapeHtml(c.website)}" target="_blank" rel="noopener noreferrer nofollow">${escapeHtml(c.author)}</a>`
+            : `<span class="comment-author">${escapeHtml(c.author)}</span>`;
+          return `
+          <div class="comment-item" data-comment-id="${c.id}">
+            ${avatarHtml}
+            <div class="comment-body-col">
+              <div class="comment-meta">
+                <div class="comment-author-row">
+                  ${authorTag}
+                  ${c.is_admin ? '<span class="owner-badge">博主</span>' : ''}
+                  <span class="comment-date">${formatDate(c.created_at)}</span>
+                </div>
+                ${isAdminUser ? `<button type="button" class="comment-del-btn" data-del-comment="${c.id}">删除</button>` : ''}
+              </div>
+              <div class="comment-text">${escapeHtml(c.content)}</div>
+            </div>
+          </div>`;
+        })
+        .join('');
+
+      commentListEl.querySelectorAll('[data-del-comment]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('确定删除这条评论吗？')) return;
+          const cid = btn.getAttribute('data-del-comment');
+          const res = await fetch(`/api/comments/${cid}`, { method: 'DELETE' });
+          if (res.ok) {
+            showToast('评论已删除');
+            loadComments();
+          }
+        });
+      });
+    } catch {
+      commentListEl.innerHTML = '<div class="empty-state" style="padding:20px">评论加载失败</div>';
+    }
+  }
+
+  commentForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const author = document.getElementById('commentAuthor').value.trim();
+    const website = document.getElementById('commentWebsite').value.trim();
+    const content = document.getElementById('commentContent').value.trim();
+    const hp = document.getElementById('commentHp').value;
+    if (!author || !content) return;
+    try {
+      const res = await fetch(`/api/posts/${post.id}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author, website, content, hp }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '发表失败');
+      document.getElementById('commentContent').value = '';
+      showToast('评论发表成功 ✓');
+      await loadComments();
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  loadComments();
+}
+
+async function renderAbout() {
+  cleanupReader();
+  document.title = `关于 — ${siteSettings.site_title}`;
+  const stats = await apiGet('/api/stats');
+  const socialLinks = [
+    siteSettings.github_url
+      ? `<a class="social-pill" href="${escapeHtml(siteSettings.github_url)}" target="_blank" rel="noopener">GitHub ↗</a>`
+      : '',
+    siteSettings.email
+      ? `<a class="social-pill" href="mailto:${escapeHtml(siteSettings.email)}">${escapeHtml(siteSettings.email)}</a>`
+      : '',
+    `<a class="social-pill" href="/rss.xml" target="_blank" rel="noopener">RSS 订阅</a>`,
+  ]
+    .filter(Boolean)
+    .join('');
+
+  appRoot.innerHTML = `
+    <div class="about-wrap">
+      <section class="about-hero">
+        <img class="about-avatar" src="${escapeHtml(getAvatarSrc())}" alt="${escapeHtml(siteSettings.author_name)}" />
+        <div>
+          <h1>${escapeHtml(siteSettings.author_name)}</h1>
+          <p>${escapeHtml(siteSettings.author_bio || siteSettings.site_subtitle)}</p>
+          <div class="hero-social">${socialLinks} <span class="social-pill" style="cursor:default">${stats.published_count} 篇文章 · ${stats.total_words.toLocaleString()} 字</span></div>
+        </div>
+      </section>
+      <article class="lumina-md" id="aboutBody"></article>
+    </div>
+  `;
+
+  const aboutEl = document.getElementById('aboutBody');
+  activeArticleEl = aboutEl;
+  await engine.mount(aboutEl, siteSettings.about_markdown || '欢迎来到我的个人博客。');
 }
 
 async function renderArchive() {
@@ -514,6 +756,8 @@ async function renderRoute() {
       await renderArchive();
     } else if (pathname.startsWith('/tags')) {
       await renderTags();
+    } else if (pathname.startsWith('/about')) {
+      await renderAbout();
     } else {
       await renderHome(params.get('tag') || '');
     }
@@ -621,7 +865,12 @@ document.addEventListener('keydown', (e) => {
 
 async function init() {
   try {
-    siteSettings = await apiGet('/api/settings');
+    const [settingsData, authData] = await Promise.all([
+      apiGet('/api/settings'),
+      apiGet('/api/auth/me').catch(() => ({ authenticated: false })),
+    ]);
+    siteSettings = settingsData;
+    isAdminUser = Boolean(authData?.authenticated);
     navSiteTitleEl.textContent = siteSettings.site_title;
     const logoUrl = (siteSettings.logo_url || '').trim();
     if (navSiteLogoEl && logoUrl && /^(?:\/|https?:\/\/)/i.test(logoUrl)) {

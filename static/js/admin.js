@@ -35,6 +35,9 @@ const postAiModel = document.getElementById('postAiModel');
 const postSlug = document.getElementById('postSlug');
 const postPinned = document.getElementById('postPinned');
 const postSummary = document.getElementById('postSummary');
+const postCover = document.getElementById('postCover');
+const uploadCoverBtn = document.getElementById('uploadCoverBtn');
+const uploadCoverInput = document.getElementById('uploadCoverInput');
 const mdInput = document.getElementById('mdInput');
 const livePreview = document.getElementById('livePreview');
 const splitBody = document.getElementById('splitBody');
@@ -50,11 +53,18 @@ const publishBtn = document.getElementById('publishBtn');
 // Settings fields
 const siteSettingsForm = document.getElementById('siteSettingsForm');
 const setSiteTitle = document.getElementById('setSiteTitle');
+const setHeroGreeting = document.getElementById('setHeroGreeting');
 const setSiteSubtitle = document.getElementById('setSiteSubtitle');
 const setAuthorName = document.getElementById('setAuthorName');
+const setAuthorBio = document.getElementById('setAuthorBio');
+const setAvatarUrl = document.getElementById('setAvatarUrl');
+const uploadAvatarBtn = document.getElementById('uploadAvatarBtn');
+const uploadAvatarInput = document.getElementById('uploadAvatarInput');
 const setGithubUrl = document.getElementById('setGithubUrl');
+const setEmail = document.getElementById('setEmail');
 const setLogoUrl = document.getElementById('setLogoUrl');
 const setFooterText = document.getElementById('setFooterText');
+const setAboutMarkdown = document.getElementById('setAboutMarkdown');
 const apiKeyDisplay = document.getElementById('apiKeyDisplay');
 const copyApiKeyBtn = document.getElementById('copyApiKeyBtn');
 const rotateApiKeyBtn = document.getElementById('rotateApiKeyBtn');
@@ -245,6 +255,7 @@ function resetEditor() {
   postSlug.value = '';
   postPinned.checked = false;
   postSummary.value = '';
+  postCover.value = '';
   mdInput.value = '';
   deletePostBtn.hidden = true;
   editorStatus.textContent = '新笔记';
@@ -262,6 +273,7 @@ async function openPostForEdit(id) {
     postSlug.value = post.slug || '';
     postPinned.checked = Boolean(post.pinned);
     postSummary.value = post.summary || '';
+    postCover.value = post.cover_image || '';
     mdInput.value = post.content || '';
     deletePostBtn.hidden = false;
     editorStatus.textContent = `${post.status === 'published' ? '已发布' : '草稿'} · #${post.id}`;
@@ -310,6 +322,7 @@ function parseFrontmatterInEditor() {
     else if (k === 'summary' || k === 'description') postSummary.value = v.replace(/^['"]|['"]$/g, '');
     else if (k === 'slug') postSlug.value = v.replace(/^['"]|['"]$/g, '');
     else if (k === 'ai_model' || k === 'model') postAiModel.value = v.replace(/^['"]|['"]$/g, '');
+    else if (k === 'cover' || k === 'cover_image') postCover.value = v.replace(/^['"]|['"]$/g, '');
     else if (k === 'tags') {
       postTags.value = v.replace(/^\[|\]$/g, '').replace(/['"]/g, '').trim();
     }
@@ -352,6 +365,7 @@ async function savePost(status) {
     title: title || '未命名技术笔记',
     content,
     summary: postSummary.value.trim(),
+    cover_image: postCover.value.trim(),
     tags: postTags.value,
     ai_model: postAiModel.value.trim() || 'AI 协作',
     slug: postSlug.value.trim(),
@@ -451,6 +465,36 @@ uploadImgInput.addEventListener('change', () => {
   uploadImgInput.value = '';
 });
 
+async function uploadSingleImageToInput(file, targetInput, label) {
+  if (!file) return;
+  showToast(`正在上传${label}…`);
+  try {
+    const res = await api('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+    targetInput.value = res.url;
+    showToast(`${label}上传成功 ✓`);
+  } catch (err) {
+    showToast(`上传失败：${err.message}`);
+  }
+}
+
+uploadCoverBtn.addEventListener('click', () => uploadCoverInput.click());
+uploadCoverInput.addEventListener('change', () => {
+  const file = uploadCoverInput.files?.[0];
+  if (file) uploadSingleImageToInput(file, postCover, '封面图');
+  uploadCoverInput.value = '';
+});
+
+uploadAvatarBtn.addEventListener('click', () => uploadAvatarInput.click());
+uploadAvatarInput.addEventListener('change', () => {
+  const file = uploadAvatarInput.files?.[0];
+  if (file) uploadSingleImageToInput(file, setAvatarUrl, '头像');
+  uploadAvatarInput.value = '';
+});
+
 mdInput.addEventListener('paste', (e) => {
   const items = e.clipboardData?.items;
   if (!items) return;
@@ -490,11 +534,16 @@ async function loadAdminSettings() {
   const data = await api('/api/settings?admin=1');
   studioSiteTitle.textContent = data.site_title || 'Lumina Notes';
   setSiteTitle.value = data.site_title || '';
+  setHeroGreeting.value = data.hero_greeting || '';
   setSiteSubtitle.value = data.site_subtitle || '';
   setAuthorName.value = data.author_name || '';
+  setAuthorBio.value = data.author_bio || '';
+  setAvatarUrl.value = data.avatar_url || '';
   setGithubUrl.value = data.github_url || '';
+  setEmail.value = data.email || '';
   setLogoUrl.value = data.logo_url || '';
   setFooterText.value = data.footer_text || '';
+  setAboutMarkdown.value = data.about_markdown || '';
   if (studioSiteLogo && data.logo_url && /^(?:\/|https?:\/\/)/i.test(data.logo_url)) {
     studioSiteLogo.src = data.logo_url;
   }
@@ -511,11 +560,16 @@ siteSettingsForm.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         site_title: setSiteTitle.value,
+        hero_greeting: setHeroGreeting.value,
         site_subtitle: setSiteSubtitle.value,
         author_name: setAuthorName.value,
+        author_bio: setAuthorBio.value,
+        avatar_url: setAvatarUrl.value.trim(),
         github_url: setGithubUrl.value,
+        email: setEmail.value.trim(),
         logo_url: setLogoUrl.value.trim() || '/static/logo.svg',
         footer_text: setFooterText.value,
+        about_markdown: setAboutMarkdown.value,
       }),
     });
     studioSiteTitle.textContent = updated.site_title;

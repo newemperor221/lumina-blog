@@ -448,6 +448,24 @@ body {
   align-items: center;
 }
 
+.meta-row-2 {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-upload-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-upload-group .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
 .pin-check {
   display: inline-flex;
   align-items: center;
@@ -596,6 +614,29 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--lmd-ink-secondary);
+}
+
+.settings-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--lmd-border);
+  background: var(--lmd-surface-elevated);
+  color: var(--lmd-ink);
+  font-family: var(--lmd-font-sans);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+}
+
+.settings-textarea:focus {
+  border-color: var(--lmd-accent);
+}
+
+.settings-textarea-mono {
+  font-family: var(--lmd-font-mono);
+  font-size: 0.82rem;
 }
 
 .api-key-box {

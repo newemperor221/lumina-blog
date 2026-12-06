@@ -25,21 +25,47 @@ _init_lock = Lock()
 PUBLIC_SETTING_KEYS = (
     "site_title",
     "site_subtitle",
+    "hero_greeting",
     "author_name",
     "author_bio",
+    "avatar_url",
     "github_url",
+    "email",
     "logo_url",
     "footer_text",
+    "about_markdown",
 )
+
+DEFAULT_ABOUT_MARKDOWN = """## 你好，很高兴在这里遇见你
+
+这里是我的个人博客，记录我在 **AI 工程、系统运维、开发工具与技术探索** 中的真实思考与实践笔记。
+
+### 我在这里写什么
+
+- **AI 协作与大模型工程**：流式渲染、Agent 工作流、Prompt 与推理优化
+- **Linux / 容器 / 运维实战**：Podman、Arch / Debian 折腾、网络安全与自动化脚本
+- **工具与效率体系**：把零散的踩坑经验整理成清晰、可复用的长效文章
+
+> [!TIP] 关于内容协作
+> 站内不少技术笔记由我提出问题与架构思路、并借助 AI 共同整理润色而成，力求兼具可读性与工程准确度。
+
+### 联系与订阅
+
+欢迎通过页面底部的 **RSS 订阅** 或在文章评论区留言交流！
+"""
 
 DEFAULT_SETTINGS = {
     "site_title": ENV_SITE_TITLE or "Lumina Notes",
-    "site_subtitle": "AI 协作驱动的现代技术笔记、架构拆解与工程实践",
-    "author_name": "AI 笔记作者",
-    "author_bio": "专注大模型工程、前端渲染架构与云原生运维自动化，与 AI 协同沉淀可复用的技术知识库。",
+    "site_subtitle": "记录 AI 工程实践、系统折腾与技术思考的个人博客",
+    "hero_greeting": "你好，欢迎来到我的个人博客",
+    "author_name": "博主",
+    "author_bio": "热爱探索 AI 工具链、Linux 系统与优雅的工程架构，用文字与代码记录每一次灵感与实践。",
+    "avatar_url": "",
     "github_url": "https://github.com/newemperor221",
+    "email": "",
     "logo_url": "/static/logo.svg",
-    "footer_text": "Powered by LuminaMD · AI Tech Notes",
+    "footer_text": "Powered by LuminaMD · 独立博客",
+    "about_markdown": DEFAULT_ABOUT_MARKDOWN,
 }
 
 
@@ -151,11 +177,13 @@ def init_db() -> None:
                     content TEXT NOT NULL DEFAULT '',
                     tags TEXT NOT NULL DEFAULT '[]',
                     ai_model TEXT NOT NULL DEFAULT 'AI 协作',
+                    cover_image TEXT NOT NULL DEFAULT '',
                     status TEXT NOT NULL DEFAULT 'published',
                     pinned INTEGER NOT NULL DEFAULT 0,
                     word_count INTEGER NOT NULL DEFAULT 0,
                     reading_minutes INTEGER NOT NULL DEFAULT 1,
                     views INTEGER NOT NULL DEFAULT 0,
+                    likes INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     published_at TEXT
@@ -164,12 +192,33 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_posts_status_pub
                     ON posts(status, pinned DESC, published_at DESC);
 
+                CREATE TABLE IF NOT EXISTS comments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    post_id INTEGER NOT NULL,
+                    author TEXT NOT NULL,
+                    website TEXT NOT NULL DEFAULT '',
+                    content TEXT NOT NULL,
+                    is_admin INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_comments_post_id
+                    ON comments(post_id, created_at ASC);
+
                 CREATE TABLE IF NOT EXISTS settings (
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
                 """
             )
+
+            # Seamless non-destructive migration for existing v1 databases (e.g. live oop.im /data/blog.db)
+            existing_cols = {row["name"] for row in conn.execute("PRAGMA table_info(posts)").fetchall()}
+            if "cover_image" not in existing_cols:
+                conn.execute("ALTER TABLE posts ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
+            if "likes" not in existing_cols:
+                conn.execute("ALTER TABLE posts ADD COLUMN likes INTEGER NOT NULL DEFAULT 0")
 
             # Seed default public settings if absent
             for k, v in DEFAULT_SETTINGS.items():
@@ -275,7 +324,8 @@ def update_public_settings(payload: dict[str, Any]) -> dict[str, str]:
     with get_conn() as conn:
         for k in PUBLIC_SETTING_KEYS:
             if k in payload and isinstance(payload[k], str):
-                conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)", (k, payload[k].strip()[:300]))
+                max_len = 20000 if k == "about_markdown" else 400
+                conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)", (k, payload[k].strip()[:max_len]))
         conn.commit()
     return get_public_settings()
 
@@ -298,11 +348,12 @@ def rotate_api_key() -> str:
     return new_key
 
 
-def _serialize_post(row: sqlite3.Row, include_content: bool = True) -> dict[str, Any]:
+def _serialize_post(row: sqlite3.Row, include_content: bool = True, comment_count: int = 0) -> dict[str, Any]:
     try:
         tags = json.loads(row["tags"] or "[]")
     except Exception:
         tags = []
+    keys = row.keys()
     data = {
         "id": row["id"],
         "slug": row["slug"],
@@ -310,11 +361,14 @@ def _serialize_post(row: sqlite3.Row, include_content: bool = True) -> dict[str,
         "summary": row["summary"],
         "tags": tags if isinstance(tags, list) else [],
         "ai_model": row["ai_model"],
+        "cover_image": row["cover_image"] if "cover_image" in keys else "",
         "status": row["status"],
         "pinned": bool(row["pinned"]),
         "word_count": row["word_count"],
         "reading_minutes": row["reading_minutes"],
         "views": row["views"],
+        "likes": row["likes"] if "likes" in keys else 0,
+        "comment_count": row["comment_count"] if "comment_count" in keys else comment_count,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
         "published_at": row["published_at"],
@@ -370,9 +424,11 @@ def list_posts(
     safe_offset = max(0, int(offset))
 
     sql = f"""
-        SELECT * FROM posts
+        SELECT p.*,
+               (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
+        FROM posts p
         {where_sql}
-        ORDER BY pinned DESC, COALESCE(published_at, created_at) DESC, id DESC
+        ORDER BY p.pinned DESC, COALESCE(p.published_at, p.created_at) DESC, p.id DESC
         LIMIT ? OFFSET ?
     """
     params.extend([safe_limit, safe_offset])
@@ -399,7 +455,8 @@ def get_post(identifier: str, *, allow_draft: bool = False, increment_views: boo
             conn.commit()
             row = conn.execute("SELECT * FROM posts WHERE id = ?", (row["id"],)).fetchone()
 
-        post = _serialize_post(row, include_content=True)
+        comment_count = conn.execute("SELECT COUNT(*) FROM comments WHERE post_id = ?", (row["id"],)).fetchone()[0]
+        post = _serialize_post(row, include_content=True, comment_count=comment_count)
 
         # Fetch adjacent published posts for smooth prev/next reading navigation
         if row["status"] == "published":
@@ -457,6 +514,7 @@ def create_post(payload: dict[str, Any]) -> dict[str, Any]:
 
     tags = _normalize_tags(payload.get("tags") if payload.get("tags") is not None else fm.get("tags", []))
     ai_model = str(payload.get("ai_model") or fm.get("ai_model") or fm.get("model") or "AI 协作").strip()[:48]
+    cover_image = str(payload.get("cover_image") or fm.get("cover_image") or fm.get("cover") or "").strip()[:500]
     status = "draft" if str(payload.get("status") or fm.get("status") or "published").lower() == "draft" else "published"
     pinned = 1 if bool(payload.get("pinned", fm.get("pinned", False))) else 0
 
@@ -470,10 +528,10 @@ def create_post(payload: dict[str, Any]) -> dict[str, Any]:
         cur = conn.execute(
             """
             INSERT INTO posts (
-                slug, title, summary, content, tags, ai_model,
-                status, pinned, word_count, reading_minutes, views,
+                slug, title, summary, content, tags, ai_model, cover_image,
+                status, pinned, word_count, reading_minutes, views, likes,
                 created_at, updated_at, published_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)
             """,
             (
                 slug,
@@ -482,6 +540,7 @@ def create_post(payload: dict[str, Any]) -> dict[str, Any]:
                 content,
                 json.dumps(tags, ensure_ascii=False),
                 ai_model,
+                cover_image,
                 status,
                 pinned,
                 wc,
@@ -514,6 +573,7 @@ def update_post(post_id: int, payload: dict[str, Any]) -> dict[str, Any] | None:
             else json.loads(existing["tags"] or "[]")
         )
         ai_model = str(payload.get("ai_model", existing["ai_model"])).strip()[:48] or "AI 协作"
+        cover_image = str(payload.get("cover_image", existing["cover_image"])).strip()[:500]
         status = (
             "draft"
             if str(payload.get("status", existing["status"])).lower() == "draft"
@@ -536,7 +596,7 @@ def update_post(post_id: int, payload: dict[str, Any]) -> dict[str, Any] | None:
             """
             UPDATE posts
             SET slug = ?, title = ?, summary = ?, content = ?, tags = ?,
-                ai_model = ?, status = ?, pinned = ?, word_count = ?,
+                ai_model = ?, cover_image = ?, status = ?, pinned = ?, word_count = ?,
                 reading_minutes = ?, updated_at = ?, published_at = ?
             WHERE id = ?
             """,
@@ -547,6 +607,7 @@ def update_post(post_id: int, payload: dict[str, Any]) -> dict[str, Any] | None:
                 content,
                 json.dumps(tags, ensure_ascii=False),
                 ai_model,
+                cover_image,
                 status,
                 pinned,
                 wc,
@@ -564,6 +625,83 @@ def update_post(post_id: int, payload: dict[str, Any]) -> dict[str, Any] | None:
 def delete_post(post_id: int) -> bool:
     with get_conn() as conn:
         cur = conn.execute("DELETE FROM posts WHERE id = ?", (post_id,))
+        conn.commit()
+        return cur.rowcount > 0
+
+
+def increment_post_likes(post_id: int) -> int | None:
+    with get_conn() as conn:
+        row = conn.execute("SELECT id, likes FROM posts WHERE id = ? AND status = 'published'", (post_id,)).fetchone()
+        if not row:
+            return None
+        new_likes = int(row["likes"] or 0) + 1
+        conn.execute("UPDATE posts SET likes = ? WHERE id = ?", (new_likes, post_id))
+        conn.commit()
+        return new_likes
+
+
+def list_comments(post_id: int) -> list[dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, post_id, author, website, content, is_admin, created_at
+            FROM comments
+            WHERE post_id = ?
+            ORDER BY created_at ASC, id ASC
+            """,
+            (post_id,),
+        ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "post_id": r["post_id"],
+            "author": r["author"],
+            "website": r["website"],
+            "content": r["content"],
+            "is_admin": bool(r["is_admin"]),
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+
+
+def create_comment(post_id: int, author: str, content: str, website: str = "", is_admin: bool = False) -> dict[str, Any] | None:
+    clean_author = (author or "").strip()[:40]
+    clean_content = (content or "").strip()[:2000]
+    clean_website = (website or "").strip()[:200]
+    if clean_website and not re.match(r"^https?://", clean_website, re.I):
+        clean_website = ""
+    if not clean_author or not clean_content:
+        return None
+
+    with get_conn() as conn:
+        exists = conn.execute("SELECT id FROM posts WHERE id = ? AND status = 'published'", (post_id,)).fetchone()
+        if not exists:
+            return None
+        ts = now_iso()
+        cur = conn.execute(
+            """
+            INSERT INTO comments (post_id, author, website, content, is_admin, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (post_id, clean_author, clean_website, clean_content, 1 if is_admin else 0, ts),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return {
+        "id": row["id"],
+        "post_id": row["post_id"],
+        "author": row["author"],
+        "website": row["website"],
+        "content": row["content"],
+        "is_admin": bool(row["is_admin"]),
+        "created_at": row["created_at"],
+    }
+
+
+def delete_comment(comment_id: int) -> bool:
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
         conn.commit()
         return cur.rowcount > 0
 

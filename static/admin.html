@@ -99,7 +99,14 @@
             <input type="text" id="postSlug" class="text-input input-sm" placeholder="URL Slug（留空自动生成）" />
             <label class="pin-check"><input type="checkbox" id="postPinned" /> <span>置顶精选</span></label>
           </div>
-          <input type="text" id="postSummary" class="text-input input-sm" placeholder="文章摘要（留空将自动从正文提取）" />
+          <div class="meta-row-2">
+            <input type="text" id="postSummary" class="text-input input-sm" placeholder="文章摘要（留空将自动从正文提取）" />
+            <div class="inline-upload-group">
+              <input type="text" id="postCover" class="text-input input-sm" placeholder="封面图地址（可选，如 /uploads/xxx.png）" />
+              <button type="button" class="btn btn-sm" id="uploadCoverBtn">上传封面</button>
+              <input type="file" id="uploadCoverInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+            </div>
+          </div>
         </div>
 
         <div class="editor-toolbar">
@@ -137,7 +144,7 @@
     <div class="settings-view" id="settingsView" hidden>
       <div class="settings-container">
         <section class="settings-card">
-          <h2>站点基本信息（随时改名，立即生效）</h2>
+          <h2>个人博客形象与基本信息（随时修改，立即生效）</h2>
           <p class="card-desc">修改后立刻持久化到 SQLite，无需重新构建容器。</p>
           <form id="siteSettingsForm" class="settings-form">
             <div class="form-row">
@@ -145,16 +152,36 @@
               <input type="text" id="setSiteTitle" class="text-input" placeholder="例如：Lumina Notes" required />
             </div>
             <div class="form-row">
-              <label>副标题 / 简介</label>
-              <input type="text" id="setSiteSubtitle" class="text-input" placeholder="一句话介绍你的技术笔记方向" />
+              <label>首页问候语</label>
+              <input type="text" id="setHeroGreeting" class="text-input" placeholder="例如：你好，欢迎来到我的个人博客" />
             </div>
             <div class="form-row">
-              <label>作者昵称</label>
+              <label>副标题</label>
+              <input type="text" id="setSiteSubtitle" class="text-input" placeholder="一句话介绍你的博客方向" />
+            </div>
+            <div class="form-row">
+              <label>博主昵称</label>
               <input type="text" id="setAuthorName" class="text-input" />
+            </div>
+            <div class="form-row">
+              <label>个人简介（展示在首页名片与文章底部签名卡）</label>
+              <textarea id="setAuthorBio" class="settings-textarea" rows="2" placeholder="介绍你的技术方向与兴趣…"></textarea>
+            </div>
+            <div class="form-row">
+              <label>个人头像（留空则使用站点 Logo）</label>
+              <div class="inline-upload-group">
+                <input type="text" id="setAvatarUrl" class="text-input" placeholder="/uploads/avatar.png 或 https://..." />
+                <button type="button" class="btn" id="uploadAvatarBtn">上传头像</button>
+                <input type="file" id="uploadAvatarInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+              </div>
             </div>
             <div class="form-row">
               <label>GitHub 主页链接</label>
               <input type="url" id="setGithubUrl" class="text-input" placeholder="https://github.com/..." />
+            </div>
+            <div class="form-row">
+              <label>联系邮箱（可选）</label>
+              <input type="email" id="setEmail" class="text-input" placeholder="you@oop.im" />
             </div>
             <div class="form-row">
               <label>自定义 Logo 图片地址（留空使用默认定制 oop.im 双环星芒 Logo）</label>
@@ -164,7 +191,11 @@
               <label>页脚文案</label>
               <input type="text" id="setFooterText" class="text-input" />
             </div>
-            <button type="submit" class="btn btn-primary">保存站点设置</button>
+            <div class="form-row">
+              <label>关于页（/about）正文内容（支持全套 LuminaMD Markdown 语法）</label>
+              <textarea id="setAboutMarkdown" class="settings-textarea settings-textarea-mono" rows="8" placeholder="用 Markdown 介绍你自己、技术栈与联系途径…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">保存全部站点设置</button>
           </form>
         </section>
 
