@@ -275,6 +275,7 @@ body {
   height: 72px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center 22%;
   border: 2px solid var(--lmd-border-strong);
   background: var(--lmd-surface);
   box-shadow: var(--lmd-shadow-sm);
