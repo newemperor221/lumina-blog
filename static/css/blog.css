@@ -342,6 +342,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.tag-chip.tag-toggle-btn {
+  border-style: dashed;
+  background: transparent;
+  color: var(--lmd-accent);
+  border-color: var(--lmd-accent-border);
+}
+
+.tag-chip.tag-toggle-btn:hover {
+  background: var(--lmd-accent-soft);
+}
+
 /* Post Cards */
 .post-list {
   display: flex;

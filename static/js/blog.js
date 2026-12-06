@@ -157,16 +157,52 @@ async function renderHome(tag = '') {
 
   const tags = tagsRes.tags || [];
   const posts = postsRes.posts || [];
+  const TAG_COLLAPSE_LIMIT = 10;
+  let tagsExpanded = false;
 
-  const tagBarHtml = [
-    `<button type="button" class="tag-chip${!tag ? ' is-active' : ''}" data-filter-tag="">全部 <span class="tag-count">${stats.published_count}</span></button>`,
-    ...tags.map(
-      (t) =>
-        `<button type="button" class="tag-chip${tag === t.name ? ' is-active' : ''}" data-filter-tag="${escapeHtml(
-          t.name
-        )}">${escapeHtml(t.name)} <span class="tag-count">${t.count}</span></button>`
-    ),
-  ].join('');
+  const renderTagChips = () => {
+    const visibleTags = tagsExpanded ? tags : tags.slice(0, TAG_COLLAPSE_LIMIT);
+    // Ensure currently selected tag is always visible even when collapsed
+    if (!tagsExpanded && tag && !visibleTags.some((t) => t.name === tag)) {
+      const selectedObj = tags.find((t) => t.name === tag);
+      if (selectedObj) visibleTags.push(selectedObj);
+    }
+
+    const chips = [
+      `<button type="button" class="tag-chip${!tag ? ' is-active' : ''}" data-filter-tag="">全部 <span class="tag-count">${stats.published_count}</span></button>`,
+      ...visibleTags.map(
+        (t) =>
+          `<button type="button" class="tag-chip${tag === t.name ? ' is-active' : ''}" data-filter-tag="${escapeHtml(
+            t.name
+          )}">${escapeHtml(t.name)} <span class="tag-count">${t.count}</span></button>`
+      ),
+    ];
+
+    if (tags.length > TAG_COLLAPSE_LIMIT) {
+      const hiddenCount = tags.length - visibleTags.length;
+      chips.push(
+        `<button type="button" class="tag-chip tag-toggle-btn" id="tagToggleBtn">${
+          tagsExpanded ? '收起标签 ↑' : `展开更多 (+${hiddenCount})`
+        }</button>`
+      );
+    }
+
+    const barEl = document.getElementById('homeTagBar');
+    if (!barEl) return;
+    barEl.innerHTML = chips.join('');
+
+    barEl.querySelectorAll('[data-filter-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTag = btn.getAttribute('data-filter-tag');
+        navigate(nextTag ? `/?tag=${encodeURIComponent(nextTag)}` : '/');
+      });
+    });
+
+    document.getElementById('tagToggleBtn')?.addEventListener('click', () => {
+      tagsExpanded = !tagsExpanded;
+      renderTagChips();
+    });
+  };
 
   const postsHtml = posts.length
     ? posts
@@ -206,17 +242,12 @@ async function renderHome(tag = '') {
           <span>累计 <strong>${stats.total_words.toLocaleString()}</strong> 字</span>
         </div>
       </section>
-      <div class="tag-bar">${tagBarHtml}</div>
+      <div class="tag-bar" id="homeTagBar"></div>
       <section class="post-list">${postsHtml}</section>
     </div>
   `;
 
-  appRoot.querySelectorAll('[data-filter-tag]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextTag = btn.getAttribute('data-filter-tag');
-      navigate(nextTag ? `/?tag=${encodeURIComponent(nextTag)}` : '/');
-    });
-  });
+  renderTagChips();
 }
 
 async function renderArticle(slug) {
@@ -303,22 +334,32 @@ async function renderArticle(slug) {
   const tocEl = document.getElementById('articleToc');
   activeArticleEl = bodyEl;
 
-  // Strip redundant leading H1 if it duplicates the page header title
+  // Strip redundant leading H1 if it matches or overlaps closely with the page header title
   let mdBody = post.content || '';
   const firstLine = mdBody.trimStart().split('\n')[0] || '';
   if (firstLine.startsWith('# ')) {
     const cleanH1 = firstLine.replace(/^#\s+/, '').replace(/::badge\[[^\]]+\](?:\{[^}]*\})?/g, '').trim();
-    if (cleanH1 === post.title.trim()) {
+    const titleNorm = post.title.trim();
+    if (
+      cleanH1 &&
+      (titleNorm === cleanH1 ||
+        titleNorm.startsWith(cleanH1) ||
+        cleanH1.startsWith(titleNorm))
+    ) {
       mdBody = mdBody.trimStart().slice(firstLine.length).trimStart();
     }
   }
 
-  const result = await engine.mount(bodyEl, mdBody);
+  // Mount TOC immediately from parsed headings so it never waits for Mermaid/KaTeX CDN fetch
   activeToc = engine.mountToc(tocEl, bodyEl, {
     scrollContainer: window,
     maxDepth: 3,
     title: '本篇目录',
   });
+  const instantToc = engine.extractToc(mdBody);
+  activeToc.update(instantToc.flat);
+
+  const result = await engine.mount(bodyEl, mdBody);
   activeToc.update(result.headings);
   updateReadingProgress();
 
