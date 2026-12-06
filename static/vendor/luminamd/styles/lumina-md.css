@@ -3,7 +3,7 @@
  * Modern Tech-Doc Typography & Interactive Components (Stripe / Linear / Craft aesthetic)
  */
 
-@import './tokens.css';
+@import './tokens.css?v=2.0.1';
 
 .lumina-md {
   font-family: var(--lmd-font-sans);

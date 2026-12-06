@@ -171,9 +171,9 @@ class BlogRequestHandler(BaseHTTPRequestHandler):
             self._serve_file_safe(UPLOADS_DIR, path[len("/uploads/") :], cache="public, max-age=2592000")
             return
 
-        # Serve static assets directly when matched
+        # Serve static assets directly when matched (force CDN/browser revalidation)
         if path.startswith("/static/"):
-            self._serve_file_safe(STATIC_DIR, path[len("/static/") :], cache="no-cache")
+            self._serve_file_safe(STATIC_DIR, path[len("/static/") :], cache="no-cache, no-store, must-revalidate")
             return
 
         # Dedicated Admin SPA

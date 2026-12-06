@@ -2,7 +2,7 @@
  * Lumina Notes — Writing Studio & Admin Controller
  */
 
-import LuminaMD from '/static/vendor/luminamd/index.js';
+import LuminaMD from '/static/vendor/luminamd/index.js?v=2.0.1';
 
 const htmlRoot = document.documentElement;
 const loginScreen = document.getElementById('loginScreen');

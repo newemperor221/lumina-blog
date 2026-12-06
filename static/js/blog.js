@@ -3,7 +3,7 @@
  * Powered by LuminaMD engine.
  */
 
-import LuminaMD from '/static/vendor/luminamd/index.js';
+import LuminaMD from '/static/vendor/luminamd/index.js?v=2.0.1';
 
 const htmlRoot = document.documentElement;
 const appRoot = document.getElementById('appRoot');
