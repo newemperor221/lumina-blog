@@ -60,7 +60,7 @@ DEFAULT_SETTINGS = {
     "hero_greeting": "你好，欢迎来到我的个人博客",
     "author_name": "博主",
     "author_bio": "热爱探索 AI 工具链、Linux 系统与优雅的工程架构，用文字与代码记录每一次灵感与实践。",
-    "avatar_url": "",
+    "avatar_url": "https://pan.oop.im/api/files/175a1187-3eb2-43d2-9b11-e03a2baf0246/content",
     "github_url": "https://github.com/newemperor221",
     "email": "",
     "logo_url": "/static/logo.svg",
@@ -223,6 +223,13 @@ def init_db() -> None:
             # Seed default public settings if absent
             for k, v in DEFAULT_SETTINGS.items():
                 conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (k, v))
+
+            # Backfill default avatar when existing setting is still blank
+            if DEFAULT_SETTINGS.get("avatar_url"):
+                conn.execute(
+                    "UPDATE settings SET value = ? WHERE key = 'avatar_url' AND value = ''",
+                    (DEFAULT_SETTINGS["avatar_url"],),
+                )
 
             # Env override for site title if explicitly passed
             if ENV_SITE_TITLE:
