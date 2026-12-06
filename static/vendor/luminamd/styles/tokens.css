@@ -11,8 +11,9 @@
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   --lmd-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC',
     'Microsoft YaHei', sans-serif;
-  --lmd-font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', ui-monospace, SFMono-Regular,
-    Menlo, Monaco, Consolas, monospace;
+  --lmd-font-mono: 'JetBrainsMono Nerd Font Mono', 'JetBrainsMono Nerd Font', 'JetBrainsMonoNFM',
+    'JetBrainsMonoNF', 'JetBrainsMono NFM', 'JetBrains Mono', 'Fira Code', 'SFMono-Regular',
+    ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   --lmd-font-size: 15.5px;
   --lmd-line-height: 1.78;

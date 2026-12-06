@@ -62,9 +62,17 @@ const curlSample = document.getElementById('curlSample');
 const passwordForm = document.getElementById('passwordForm');
 const newPasswordInput = document.getElementById('newPasswordInput');
 
-const savedTheme = localStorage.getItem('lmb_theme') || 'light';
+const systemDarkMq = window.matchMedia('(prefers-color-scheme: dark)');
+let themePref = localStorage.getItem('lmb_theme') || 'auto';
+if (!['auto', 'light', 'dark'].includes(themePref)) themePref = 'auto';
+
+function resolveTheme(pref) {
+  if (pref === 'dark' || pref === 'light') return pref;
+  return systemDarkMq.matches ? 'dark' : 'light';
+}
+
 const engine = new LuminaMD({
-  theme: savedTheme,
+  theme: resolveTheme(themePref),
   cjkSpacing: true,
   taskProgress: true,
   headingAnchors: false,
@@ -96,18 +104,41 @@ async function api(url, options = {}) {
   return data;
 }
 
-// ==================== Theme ====================
+// ==================== Theme (Auto / Light / Dark) ====================
 
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  htmlRoot.setAttribute('data-lmd-theme', next);
-  localStorage.setItem('lmb_theme', next);
-  engine.setTheme(next, livePreview);
+function applyThemePreference(pref, notify = false) {
+  themePref = ['auto', 'light', 'dark'].includes(pref) ? pref : 'auto';
+  localStorage.setItem('lmb_theme', themePref);
+  const resolved = resolveTheme(themePref);
+  htmlRoot.setAttribute('data-lmd-theme', resolved);
+  themeToggle.textContent = themePref === 'auto' ? '◐' : themePref === 'dark' ? '☾' : '☀';
+  themeToggle.title =
+    themePref === 'auto'
+      ? `主题：跟随系统（当前${resolved === 'dark' ? '暗黑' : '亮色'}）`
+      : themePref === 'dark'
+        ? '主题：暗黑'
+        : '主题：亮色';
+  engine.setTheme(resolved, livePreview);
+  if (notify) {
+    showToast(
+      themePref === 'auto'
+        ? '已恢复自动跟随系统主题'
+        : themePref === 'dark'
+          ? '已切换至暗黑主题'
+          : '已切换至亮色主题'
+    );
+  }
 }
 
-applyTheme(savedTheme);
+applyThemePreference(themePref, false);
+systemDarkMq.addEventListener('change', () => {
+  if (themePref === 'auto') applyThemePreference('auto', false);
+});
 themeToggle.addEventListener('click', () => {
-  applyTheme(engine.getTheme() === 'dark' ? 'light' : 'dark');
+  const sysTheme = systemDarkMq.matches ? 'dark' : 'light';
+  const oppTheme = sysTheme === 'dark' ? 'light' : 'dark';
+  const next = themePref === 'auto' ? oppTheme : themePref === oppTheme ? sysTheme : 'auto';
+  applyThemePreference(next, true);
 });
 
 // ==================== Auth ====================

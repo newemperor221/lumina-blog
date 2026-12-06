@@ -761,6 +761,8 @@
   line-height: 1.66;
   color: var(--lmd-ink);
   tab-size: 2;
+  font-variant-ligatures: contextual;
+  font-feature-settings: 'liga' 1, 'calt' 1;
 }
 
 .lumina-md .lmd-pre code {

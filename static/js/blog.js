@@ -13,6 +13,7 @@ const navSiteLogoEl = document.getElementById('navSiteLogo');
 const footerTextEl = document.getElementById('footerText');
 const footerGithubEl = document.getElementById('footerGithub');
 const themeToggleBtn = document.getElementById('themeToggle');
+const iconAuto = document.getElementById('iconAuto');
 const iconSun = document.getElementById('iconSun');
 const iconMoon = document.getElementById('iconMoon');
 const toastEl = document.getElementById('blogToast');
@@ -24,9 +25,17 @@ const searchCloseBtn = document.getElementById('searchCloseBtn');
 const searchInput = document.getElementById('searchInput');
 const searchResults = document.getElementById('searchResults');
 
-const savedTheme = localStorage.getItem('lmb_theme') || 'light';
+const systemDarkMq = window.matchMedia('(prefers-color-scheme: dark)');
+let themePref = localStorage.getItem('lmb_theme') || 'auto';
+if (!['auto', 'light', 'dark'].includes(themePref)) themePref = 'auto';
+
+function resolveTheme(pref) {
+  if (pref === 'dark' || pref === 'light') return pref;
+  return systemDarkMq.matches ? 'dark' : 'light';
+}
+
 const engine = new LuminaMD({
-  theme: savedTheme,
+  theme: resolveTheme(themePref),
   cjkSpacing: true,
   taskProgress: true,
   headingAnchors: true,
@@ -76,20 +85,55 @@ async function apiGet(url) {
   return res.json();
 }
 
-// ==================== Theme Sync ====================
+// ==================== Theme Sync (Auto / Light / Dark) ====================
 
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  htmlRoot.setAttribute('data-lmd-theme', next);
-  localStorage.setItem('lmb_theme', next);
-  iconSun.style.display = next === 'light' ? '' : 'none';
-  iconMoon.style.display = next === 'dark' ? '' : 'none';
-  engine.setTheme(next, activeArticleEl);
+function applyThemePreference(pref, notify = false) {
+  themePref = ['auto', 'light', 'dark'].includes(pref) ? pref : 'auto';
+  localStorage.setItem('lmb_theme', themePref);
+
+  const resolved = resolveTheme(themePref);
+  htmlRoot.setAttribute('data-lmd-theme', resolved);
+
+  if (iconAuto) iconAuto.style.display = themePref === 'auto' ? '' : 'none';
+  iconSun.style.display = themePref === 'light' ? '' : 'none';
+  iconMoon.style.display = themePref === 'dark' ? '' : 'none';
+
+  const labelMap = {
+    auto: `主题：跟随系统（当前${resolved === 'dark' ? '暗黑' : '亮色'}）`,
+    light: '主题：固定亮色（点击切换）',
+    dark: '主题：固定暗黑（点击切换）',
+  };
+  themeToggleBtn.title = labelMap[themePref];
+  engine.setTheme(resolved, activeArticleEl);
+
+  if (notify) {
+    const toastMap = {
+      auto: `已恢复自动跟随系统（当前${resolved === 'dark' ? '暗黑' : '亮色'}）`,
+      light: '已切换至亮色主题',
+      dark: '已切换至暗黑主题',
+    };
+    showToast(toastMap[themePref]);
+  }
 }
 
-applyTheme(savedTheme);
+applyThemePreference(themePref, false);
+
+// Live OS theme change listener when in 'auto' mode
+systemDarkMq.addEventListener('change', () => {
+  if (themePref === 'auto') {
+    applyThemePreference('auto', false);
+  }
+});
+
+// Smart 3-state cycle: first click from 'auto' ALWAYS flips visually right away
 themeToggleBtn.addEventListener('click', () => {
-  applyTheme(engine.getTheme() === 'dark' ? 'light' : 'dark');
+  const sysTheme = systemDarkMq.matches ? 'dark' : 'light';
+  const oppTheme = sysTheme === 'dark' ? 'light' : 'dark';
+  let next;
+  if (themePref === 'auto') next = oppTheme;
+  else if (themePref === oppTheme) next = sysTheme;
+  else next = 'auto';
+  applyThemePreference(next, true);
 });
 
 // ==================== Reading Progress ====================
