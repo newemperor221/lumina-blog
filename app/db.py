@@ -55,16 +55,16 @@ DEFAULT_ABOUT_MARKDOWN = """## 你好，很高兴在这里遇见你
 """
 
 DEFAULT_SETTINGS = {
-    "site_title": ENV_SITE_TITLE or "星环日志",
-    "site_subtitle": "与 AI 一起，在代码与系统深处记录每一次灵感闪现",
-    "hero_greeting": "你好，欢迎来到星环日志",
-    "author_name": "星环日志",
-    "author_bio": "热爱探索 AI 工具链、Linux 系统与优雅的工程架构，与 AI 协同把零散思考沉淀为长效技术笔记。",
+    "site_title": ENV_SITE_TITLE or "Object #0",
+    "site_subtitle": "AI 工程、系统折腾与代码之外的思考记录",
+    "hero_greeting": "你好，这里是 Object #0",
+    "author_name": "Object #0",
+    "author_bio": "探索 AI 工程、Linux 系统与优雅架构，在代码之内构造对象，在代码之外留存思考。",
     "avatar_url": "/static/avatar.jpg",
     "github_url": "https://github.com/newemperor221",
     "email": "",
     "logo_url": "/static/logo.svg",
-    "footer_text": "© 星环日志 · oop.im · Powered by LuminaMD",
+    "footer_text": "© Object #0 · oop.im · Powered by LuminaMD",
     "about_markdown": DEFAULT_ABOUT_MARKDOWN,
 }
 
@@ -224,25 +224,29 @@ def init_db() -> None:
             for k, v in DEFAULT_SETTINGS.items():
                 conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (k, v))
 
-            # Smoothly upgrade old placeholder defaults to 星环日志 + built-in avatar.jpg
+            # Smoothly upgrade old placeholder defaults to Object #0 + built-in avatar.jpg
             conn.execute(
-                "UPDATE settings SET value = ? WHERE key = 'site_title' AND value = 'Lumina Notes'",
+                "UPDATE settings SET value = ? WHERE key = 'site_title' AND value IN ('Lumina Notes', '星环日志')",
                 (DEFAULT_SETTINGS["site_title"],),
             )
             conn.execute(
-                "UPDATE settings SET value = ? WHERE key = 'hero_greeting' AND value = '你好，欢迎来到我的个人博客'",
+                "UPDATE settings SET value = ? WHERE key = 'hero_greeting' AND value IN ('你好，欢迎来到我的个人博客', '你好，欢迎来到星环日志')",
                 (DEFAULT_SETTINGS["hero_greeting"],),
             )
             conn.execute(
-                "UPDATE settings SET value = ? WHERE key = 'site_subtitle' AND value IN ('AI 协作驱动的现代技术笔记、架构拆解与工程实践', '记录 AI 工程实践、系统折腾与技术思考的个人博客')",
+                "UPDATE settings SET value = ? WHERE key = 'site_subtitle' AND value IN ('AI 协作驱动的现代技术笔记、架构拆解与工程实践', '记录 AI 工程实践、系统折腾与技术思考的个人博客', '与 AI 一起，在代码与系统深处记录每一次灵感闪现')",
                 (DEFAULT_SETTINGS["site_subtitle"],),
             )
             conn.execute(
-                "UPDATE settings SET value = ? WHERE key = 'author_name' AND value IN ('AI 笔记作者', '博主')",
+                "UPDATE settings SET value = ? WHERE key = 'author_name' AND value IN ('AI 笔记作者', '博主', '星环日志')",
                 (DEFAULT_SETTINGS["author_name"],),
             )
             conn.execute(
-                "UPDATE settings SET value = ? WHERE key = 'footer_text' AND value IN ('Powered by LuminaMD · AI Tech Notes', 'Powered by LuminaMD · 独立博客')",
+                "UPDATE settings SET value = ? WHERE key = 'author_bio' AND value IN ('专注大模型工程、前端渲染架构与云原生运维自动化，与 AI 协同沉淀可复用的技术知识库。', '热爱探索 AI 工具链、Linux 系统与优雅的工程架构，用文字与代码记录每一次灵感与实践。', '热爱探索 AI 工具链、Linux 系统与优雅的工程架构，与 AI 协同把零散思考沉淀为长效技术笔记。')",
+                (DEFAULT_SETTINGS["author_bio"],),
+            )
+            conn.execute(
+                "UPDATE settings SET value = ? WHERE key = 'footer_text' AND value IN ('Powered by LuminaMD · AI Tech Notes', 'Powered by LuminaMD · 独立博客', '© 星环日志 · oop.im · Powered by LuminaMD')",
                 (DEFAULT_SETTINGS["footer_text"],),
             )
             conn.execute(
