@@ -11,7 +11,7 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   background: var(--lmd-bg);
   color: var(--lmd-ink);
   -webkit-font-smoothing: antialiased;
@@ -53,7 +53,7 @@ body {
   border: 1px solid var(--lmd-border);
   background: var(--lmd-surface-elevated);
   color: var(--lmd-ink);
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   font-size: 0.85rem;
   outline: none;
   transition: border-color 0.15s ease;
@@ -90,7 +90,7 @@ body {
   border: 1px solid var(--lmd-border);
   background: var(--lmd-surface-elevated);
   color: var(--lmd-ink-secondary);
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   font-size: 0.81rem;
   font-weight: 560;
   text-decoration: none;
@@ -161,7 +161,7 @@ body {
   border-radius: 6px;
   background: transparent;
   color: var(--lmd-ink-muted);
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   font-size: 0.8rem;
   font-weight: 560;
   cursor: pointer;
@@ -366,7 +366,7 @@ body {
   border: 1px solid transparent;
   background: transparent;
   color: var(--lmd-ink);
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   cursor: pointer;
   transition: all 0.13s ease;
 }
@@ -623,7 +623,7 @@ body {
   border: 1px solid var(--lmd-border);
   background: var(--lmd-surface-elevated);
   color: var(--lmd-ink);
-  font-family: var(--lmd-font-sans);
+  font-family: var(--lmd-font-ui);
   font-size: 0.85rem;
   line-height: 1.6;
   outline: none;

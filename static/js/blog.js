@@ -3,7 +3,7 @@
  * Powered by LuminaMD engine.
  */
 
-import LuminaMD from '/static/vendor/luminamd/index.js?v=2.0.1';
+import LuminaMD from '/static/vendor/luminamd/index.js?v=2.1.0';
 
 const htmlRoot = document.documentElement;
 const appRoot = document.getElementById('appRoot');
@@ -286,11 +286,11 @@ async function renderHome(tag = '') {
           <div class="post-card-meta">
             ${p.pinned ? '<span class="pin-pill">置顶</span>' : ''}
             <span class="ai-pill">✦ ${escapeHtml(p.ai_model || 'AI 协作')}</span>
-            <span>${formatDate(p.published_at || p.created_at)}</span>
+            <span class="mono-num">${formatDate(p.published_at || p.created_at)}</span>
             <span>·</span>
-            <span>${p.reading_minutes} 分钟阅读</span>
-            ${p.likes ? `<span>· ♥ ${p.likes}</span>` : ''}
-            ${p.comment_count ? `<span>· 💬 ${p.comment_count}</span>` : ''}
+            <span><span class="mono-num">${p.reading_minutes}</span> 分钟阅读</span>
+            ${p.likes ? `<span>· ♥ <span class="mono-num">${p.likes}</span></span>` : ''}
+            ${p.comment_count ? `<span>· 💬 <span class="mono-num">${p.comment_count}</span></span>` : ''}
           </div>
           <h2 class="post-card-title">${escapeHtml(p.title)}</h2>
           <p class="post-card-summary">${escapeHtml(p.summary)}</p>
@@ -399,13 +399,13 @@ async function renderArticle(slug) {
           <div class="article-meta-bar">
             <div class="article-meta-left">
               <span class="ai-pill">✦ ${escapeHtml(post.ai_model || 'AI 协作')}</span>
-              <span>${formatDate(post.published_at || post.created_at)}</span>
+              <span class="mono-num">${formatDate(post.published_at || post.created_at)}</span>
               <span>·</span>
-              <span>${post.word_count.toLocaleString()} 字</span>
+              <span><span class="mono-num">${post.word_count.toLocaleString()}</span> 字</span>
               <span>·</span>
-              <span>约 ${post.reading_minutes} 分钟</span>
+              <span>约 <span class="mono-num">${post.reading_minutes}</span> 分钟</span>
               <span>·</span>
-              <span>${post.views} 次阅读</span>
+              <span><span class="mono-num">${post.views}</span> 次阅读</span>
             </div>
             <div class="article-actions">
               <button type="button" class="subtle-btn" id="btnExportImg">长图</button>

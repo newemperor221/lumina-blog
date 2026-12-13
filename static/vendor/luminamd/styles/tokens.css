@@ -6,17 +6,23 @@
 
 :root,
 [data-lmd-theme="light"] {
-  /* Typography */
-  --lmd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --lmd-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
-  --lmd-font-mono: 'JetBrainsMono Nerd Font Mono', 'JetBrainsMono Nerd Font', 'JetBrainsMonoNFM',
-    'JetBrainsMonoNF', 'JetBrainsMono NFM', 'JetBrains Mono', 'Fira Code', 'SFMono-Regular',
-    ui-monospace, Menlo, Monaco, Consolas, monospace;
+  /* Typography — Editorial 4-Tier System:
+   * Prose/Headings: Newsreader (Latin) + LXGW WenKai Screen (Chinese)
+   * UI Chrome (Nav/Buttons/Tags): Instrument Sans + LXGW WenKai Screen
+   * Numbers/Dates/Code: JetBrains Mono (+ Nerd Font fallback)
+   */
+  --lmd-font-serif: 'Newsreader', 'LXGW WenKai Screen', 'LXGW WenKai', Georgia, 'Songti SC', serif;
+  --lmd-font-sans: 'Newsreader', 'LXGW WenKai Screen', 'LXGW WenKai', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', serif;
+  --lmd-font-display: 'Newsreader', 'LXGW WenKai Screen', 'LXGW WenKai', Georgia, 'PingFang SC', serif;
+  --lmd-font-ui: 'Instrument Sans', 'LXGW WenKai Screen', 'LXGW WenKai', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --lmd-font-mono: 'JetBrains Mono', 'JetBrainsMono Nerd Font Mono', 'JetBrainsMono Nerd Font',
+    'JetBrainsMonoNFM', 'JetBrainsMonoNF', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 
-  --lmd-font-size: 15.5px;
-  --lmd-line-height: 1.78;
+  --lmd-font-size: 16.5px;
+  --lmd-line-height: 1.84;
   --lmd-radius-sm: 6px;
   --lmd-radius-md: 10px;
   --lmd-radius-lg: 14px;
